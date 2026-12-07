@@ -4,7 +4,7 @@ Una pagina per estrarre il Secret Santa tra amici e mandare a ognuno il suo abbi
 
 **Usala qui:** https://sooof-boop.github.io/secret-santa/
 
-![Anteprima](og.png)
+![Anteprima](og.jpg)
 
 ## Come funziona
 
