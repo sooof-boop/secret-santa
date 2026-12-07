@@ -1,14 +1,14 @@
-/* VOICE: festoso ma ordinato, come una tombolata tra amici
-   IDEA: il cappello da cui si pescano i bigliettini piegati
-   PICTURE: lo strumento stesso; il biglietto segreto che si apre al tocco
-   COLOUR and TYPE: rosso Natale pieno, carta bianca, oro come accento; Shrikhand + Nunito
-   LAYOUT: una colonna calma in tre passi, fascia rossa a tutta larghezza */
+/* VOICE: notte di Natale su pellicola: flash, neve, grana, un po' di festa
+   IDEA: le foto stampate sparse sul tavolo, il biglietto che si apre davanti alla slitta
+   PICTURE: striscia di stampe in testata; il biglietto sopra la foto della slitta
+   COLOUR and TYPE: notte quasi nera, rosso Babbo Natale, neve, rosa neon e oro delle luci; Shrikhand + Nunito
+   LAYOUT: stampe a tutta larghezza, poi una colonna calma in tre passi */
 
-/* ---------- Base ---------- */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161011);--ink:light-dark(#1d1414,#f5eded);--mut:light-dark(#6d5f5f,#b8a9a9);--card:light-dark(#fff,#211819);--line:light-dark(#ecdede,#3b2d2e);--soft:light-dark(#fbf1f1,#2a1e1f);--red:#c3161c;--redd:light-dark(#9b0f14,#ff6b6f);--gold:#f4b400;--ok:light-dark(#11703f,#64d69c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ---------- Base (una sola palette notturna, in tema chiaro e scuro) ---------- */
+:root{color-scheme:dark;--bg:#0e0b10;--ink:#f6f1ec;--mut:#b9aeb4;--card:#19141b;--line:#33282f;--soft:#211a22;--red:#d42a2f;--redd:#ff6b6f;--pink:#ff7ab6;--gold:#f2b43c;--green:#2fbf71;--ok:#64d69c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:760px;margin:0 auto}
 h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
@@ -18,20 +18,33 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;text-
 /* ---------- Controlli ---------- */
 input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
 input,select,textarea{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+input::placeholder,textarea::placeholder{color:#7d7177}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button,.btn{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn{color:var(--ink)}
 .pri{background:var(--red);border-color:var(--red);color:#fff}
 button:disabled{opacity:.45;cursor:not-allowed}
 label{display:block;font-weight:800;font-size:15px}
 label input,label select,label textarea{margin-top:6px;font-weight:400}
 .mt{margin-top:14px}
 
-/* ---------- Testata ---------- */
-.top{background:var(--red);color:#fff;padding-bottom:clamp(24px,3vw,40px)}
-.top h1{font-size:clamp(36px,7vw,52px)}
-.top p{margin:10px 0 0;max-width:58ch;font-size:17px;opacity:.95}
+/* ---------- Testata: stampe e titolo ---------- */
+.prints{display:flex;gap:clamp(10px,2vw,22px);overflow-x:auto;scroll-snap-type:x mandatory;padding:clamp(22px,3vw,40px) max(5vw,16px) 10px;scrollbar-width:none;align-items:flex-start}
+.prints::-webkit-scrollbar{display:none}
+.prints img{flex:none;width:clamp(150px,19vw,230px);height:auto;aspect-ratio:4/5;object-fit:cover;background:#f6f1ec;padding:8px 8px 26px;border-radius:3px;box-shadow:0 14px 30px rgba(0,0,0,.55);scroll-snap-align:center}
+.prints img:nth-child(odd){transform:rotate(-3deg)}
+.prints img:nth-child(even){transform:rotate(2.5deg) translateY(10px)}
+.prints img:nth-child(3){transform:rotate(-1deg) translateY(-4px)}
+@media(min-width:1100px){.prints{justify-content:center;overflow:visible}}
+.head{padding-top:clamp(18px,3vw,34px)}
+.top h1{position:relative;display:inline-block;font-size:clamp(40px,8vw,52px);color:var(--ink)}
+.top p{margin:12px 0 0;max-width:58ch;font-size:17px;color:var(--mut)}
+.star{position:absolute;width:22px;height:22px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.s1{background:var(--green);right:-30px;top:-6px;transform:rotate(12deg)}
+.s2{background:var(--pink);right:-58px;top:22px;width:16px;height:16px}
+.s3{background:var(--red);left:-6px;top:-18px;width:14px;height:14px;transform:rotate(-15deg)}
 .steps{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-weight:800;font-size:15px}
-.steps span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-right:8px}
+.steps span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px}
 
 /* ---------- Sezioni ---------- */
 .sec{border-bottom:1px solid var(--line)}
@@ -73,24 +86,25 @@ textarea{min-height:140px;margin-top:10px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .wa{background:#1a8d4a;border-color:#1a8d4a;color:#fff}
 .prog{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:14px}
-.prog div{height:100%;background:var(--gold);width:0;transition:width .4s}
+.prog div{height:100%;background:linear-gradient(90deg,var(--red),var(--pink),var(--gold));width:0;transition:width .4s}
 .confirm{background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:12px}
 .adv{margin-top:28px}
 
-/* ---------- Biglietto ---------- */
-#rev{min-height:100vh;background:var(--red);color:#fff;display:grid;place-items:center;padding:32px 16px}
+/* ---------- Biglietto, davanti alla slitta ---------- */
+#rev{min-height:100vh;color:#fff;display:grid;place-items:center;padding:32px 16px;background:linear-gradient(180deg,rgba(14,11,16,.35),rgba(14,11,16,.85)),url("foto-slitta.jpg") center/cover no-repeat #1b1420}
 .tk{width:min(420px,100%);text-align:center}
-.tk .hi{font-size:20px;font-weight:800}
-.paper{position:relative;margin:22px auto 0;background:#fff;color:#1d1414;border-radius:16px;padding:40px 24px 30px;box-shadow:0 18px 40px rgba(0,0,0,.28);cursor:pointer;border:0;width:100%;display:block;font:inherit;white-space:normal}
-.paper::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:28px;margin-left:-14px;background:var(--gold)}
-.paper::after{content:"";position:absolute;left:0;right:0;top:50%;height:28px;margin-top:-14px;background:var(--gold)}
-.paper .tap{position:relative;z-index:1;display:inline-block;background:#fff;padding:14px 22px;border-radius:999px;font-weight:800;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.tk .hi{font-size:20px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.paper{position:relative;margin:22px auto 0;background:#f6f1ec;color:#1d1414;border-radius:6px;padding:40px 24px 30px;box-shadow:0 22px 50px rgba(0,0,0,.55);cursor:pointer;border:0;width:100%;display:block;font:inherit;white-space:normal;transform:rotate(-1.5deg)}
+.paper::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:28px;margin-left:-14px;background:var(--red)}
+.paper::after{content:"";position:absolute;left:0;right:0;top:50%;height:28px;margin-top:-14px;background:var(--red)}
+.paper .tap{position:relative;z-index:1;display:inline-block;background:#f6f1ec;padding:14px 22px;border-radius:999px;font-weight:800;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.paper.open{transform:none;transition:transform .4s}
 .paper.open::before,.paper.open::after{opacity:0;transition:opacity .3s}
 .paper .name{font-family:Shrikhand,Georgia,serif;font-size:clamp(40px,12vw,56px);line-height:1.05;color:var(--red);overflow-wrap:anywhere;animation:pop .6s ease-out}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .paper .lbl{font-weight:800;color:#6d5f5f}
-.facts{margin-top:18px;font-size:17px;font-weight:600}
-.foot{margin-top:26px;font-size:15px}
+.facts{margin-top:20px;font-size:17px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.foot{margin-top:26px;font-size:15px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .tk a{color:#fff}
 
 /* ---------- Schermi stretti ---------- */

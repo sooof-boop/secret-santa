@@ -4,7 +4,7 @@ Una pagina per estrarre il Secret Santa tra amici e mandare a ognuno il suo abbi
 
 **Usala qui:** https://sooof-boop.github.io/secret-santa/
 
-![Anteprima](assets/og.png)
+![Anteprima](og.png)
 
 ## Come funziona
 
@@ -21,11 +21,11 @@ Nessun server e nessun database: tutto gira nel browser.
 | File | Cosa fa |
 | --- | --- |
 | `index.html` | Struttura della pagina |
-| `css/style.css` | Stile, con tema chiaro e scuro |
-| `js/config.js` | Indirizzo pubblico della pagina, usato nei link dei biglietti |
-| `js/codec.js` | Codifica e decodifica dei biglietti |
-| `js/draw.js` | Estrazione casuale (`crypto.getRandomValues`) e utilità |
-| `js/app.js` | Interfaccia e gestione dello stato |
+| `style.css` | Stile, con tema chiaro e scuro |
+| `config.js` | Indirizzo pubblico della pagina, usato nei link dei biglietti |
+| `codec.js` | Codifica e decodifica dei biglietti |
+| `draw.js` | Estrazione casuale (`crypto.getRandomValues`) e utilità |
+| `app.js` | Interfaccia e gestione dello stato |
 
 Lista, regole ed estrazione restano salvate solo nel browser di chi organizza (`localStorage`): l'estrazione va fatta e inviata dallo stesso dispositivo.
 
@@ -33,4 +33,4 @@ Il biglietto non è cifrato: il codice offusca i nomi perché non si leggano a c
 
 ## Pubblicarla altrove
 
-Funziona su qualsiasi hosting statico. Se cambi indirizzo, aggiorna `pageUrl` in `js/config.js` e l'URL di `og:image` in `index.html`.
+Funziona su qualsiasi hosting statico. Se cambi indirizzo, aggiorna `pageUrl` in `config.js` e l'URL di `og:image` in `index.html`.
