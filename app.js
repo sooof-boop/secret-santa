@@ -68,7 +68,7 @@
   // ---------- 3. Estrai e invia ----------
   function message(i) {
     const d = S.draw, code = d.codes[i], url = linkBase();
-    let m = `Ciao ${d.names[i]}! 🎅 Il Secret Santa è stato estratto.\n\nApri il tuo biglietto segreto:\n${url}#${code}\n\nSe si apre la pagina senza biglietto, inserisci in fondo questo codice: ${code}\n`;
+    let m = `Ciao ${d.names[i]}! 🎅 Il Secret Santa è stato estratto.\n\nApri il tuo biglietto segreto:\n${url}#${code}\n`;
     if (clean(S.budget)) m += `\nBudget: ${clean(S.budget)} €`;
     if (S.date) m += `\nScambio dei regali: ${formatDate(S.date)}`;
     if (clean(S.note)) m += `\n${clean(S.note)}`;
@@ -82,7 +82,7 @@
     if (!d) return;
     $("res").innerHTML = d.names.map((n, i) => {
       const text = encodeURIComponent(message(i)), ph = normalizePhone(d.phones[i]);
-      const status = d.sent[i] ? "Inviato" : ph ? "+" + esc(ph) : "Nessun numero: sceglilo in WhatsApp";
+      const status = d.sent[i] ? "Inviato" : ph ? "+" + esc(ph) : "Nessun numero: scegli il contatto su WhatsApp";
       return `<li class="${d.sent[i] ? "sent" : ""}"><div><div class="who">${esc(n)}</div><div class="st">${status}</div></div>
         <div class="acts"><a class="btn wa" data-s="${i}" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${text}">WhatsApp</a>
         <a class="btn" data-s="${i}" href="sms:${ph ? "+" + ph : ""}?&body=${text}">SMS</a>
@@ -100,10 +100,10 @@
     const names = people.map(p => p.name);
     if (names.length < 3) return err("Servono almeno 3 partecipanti.");
     if (new Set(names.map(x => x.toLowerCase())).size !== names.length) return err("Ci sono due nomi uguali: aggiungi un'iniziale per distinguerli.");
-    if (!/^https:\/\//.test(linkBase())) return err("L'indirizzo dei biglietti deve iniziare con https:// (Impostazioni avanzate).");
+    if (!/^https:\/\//.test(linkBase())) return err("In Impostazioni avanzate, l'indirizzo deve iniziare con https://.");
     const excluded = S.excl.map(([a, b]) => [names.indexOf(a), names.indexOf(b)]);
     const perm = drawPairs(names.length, excluded, S.noRecip);
-    if (!perm) return err("Con queste coppie escluse non esiste un'estrazione possibile: togline qualcuna.");
+    if (!perm) return err("Con queste coppie escluse l'estrazione è impossibile: togline qualcuna.");
     S.draw = {
       names,
       phones: people.map(p => p.phone),
@@ -128,7 +128,7 @@
     paper.onclick = () => {
       if (paper.classList.contains("open")) return;
       paper.classList.add("open");
-      paper.innerHTML = '<div class="lbl">Il tuo Secret Santa è per</div><div class="name"></div>';
+      paper.innerHTML = '<div class="name"></div>';
       paper.querySelector(".name").textContent = receiver;
     };
     const facts = [];
@@ -201,7 +201,7 @@
     if (S.draw && (k === "note" || k === "url")) renderResults();
   }));
   ["budget", "date"].forEach(k => $(k).addEventListener("change", () => {
-    if (S.draw) $("err").textContent = "Budget e data sono già dentro i biglietti estratti: per cambiarli rifai l'estrazione.";
+    if (S.draw) $("err").textContent = "Budget e data sono già nei biglietti: per cambiarli, rifai l'estrazione.";
   }));
   $("noRecip").onchange = () => { S.noRecip = $("noRecip").checked; save(); };
 
@@ -224,11 +224,22 @@
   $("codeForm").addEventListener("submit", e => {
     e.preventDefault();
     const fields = decode($("codeIn").value);
-    if (!fields || fields.length < 2) { $("codeErr").textContent = "Codice non valido: controlla di averlo copiato tutto."; return; }
+    if (!fields || fields.length < 2) { $("codeErr").textContent = "Codice non valido: controlla di averlo copiato per intero."; return; }
     $("codeErr").textContent = "";
     showTicket(fields);
   });
   window.addEventListener("hashchange", route);
+
+  // ---------- Tema chiaro / scuro (scelta salvata nel browser) ----------
+  function setMode(dark) {
+    if (dark) document.documentElement.dataset.mode = "dark";
+    else delete document.documentElement.dataset.mode;
+    $("mode").textContent = dark ? "Tema chiaro" : "Tema scuro";
+    $("mode").setAttribute("aria-pressed", String(dark));
+    try { localStorage.setItem("santa-theme", dark ? "dark" : "light"); } catch (e) {}
+  }
+  $("mode").onclick = () => setMode(document.documentElement.dataset.mode !== "dark");
+  setMode(document.documentElement.dataset.mode === "dark");
 
   // ---------- Avvio ----------
   renderRules();

@@ -12,7 +12,7 @@ Una pagina per estrarre il Secret Santa tra amici e mandare a ognuno il suo abbi
 2. **Regole.** Budget, giorno dello scambio, una nota per tutti, le coppie che non devono pescarsi e l'opzione per evitare scambi reciproci.
 3. **Estrai e invia.** Per ogni persona c'è un pulsante WhatsApp che apre la chat con il messaggio già scritto. Il messaggio non contiene il nome pescato ma un link al biglietto personale (`…/#ss-…`), che si apre con un tocco.
 
-Se il link si apre senza biglietto, in fondo alla pagina c'è un campo dove incollare il codice `ss-…` contenuto nel messaggio.
+Se il link si apre senza biglietto, in fondo alla pagina c'è un campo dove incollare il codice `ss-…` con cui finisce il link.
 
 ## Come è fatta
 
@@ -34,3 +34,5 @@ Il biglietto non è cifrato: il codice offusca i nomi perché non si leggano a c
 ## Pubblicarla altrove
 
 Funziona su qualsiasi hosting statico. Se cambi indirizzo, aggiorna `pageUrl` in `config.js` e l'URL di `og:image` in `index.html`.
+
+La pagina è chiara di base; il pulsante «Tema scuro» passa alla versione notturna e la scelta resta salvata nel browser.
