@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa</title>
+<meta name="description" content="Estrai il Secret Santa e manda a ognuno il suo biglietto segreto su WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Secret Santa">
+<meta property="og:description" content="Apri il tuo biglietto segreto e scopri a chi fai il regalo.">
+<meta property="og:image" content="https://sooof-boop.github.io/secret-santa/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="band top" id="hdr"><div class="wrap">
+  <h1>Secret Santa</h1>
+  <p>Inserisci gli amici, estrai e manda a ognuno il suo biglietto su WhatsApp. Gli abbinamenti restano nascosti, anche a te.</p>
+  <div class="steps"><span>Partecipanti</span><span>Regole</span><span>Estrai e invia</span></div>
+</div></header>
+
+<main id="org">
+
+  <!-- 1. Partecipanti -->
+  <section class="band sec"><div class="wrap">
+    <h2>1. Partecipanti</h2>
+    <p class="lead">Nome e numero WhatsApp di ognuno, te compresa.</p>
+    <div id="locked" class="lock" hidden>Lista bloccata: l'estrazione è già fatta. Per cambiarla serve una nuova estrazione (passo 3).</div>
+    <div id="people"></div>
+    <div class="bar"><button id="add" type="button">+ Aggiungi persona</button><span class="count" id="count"></span></div>
+    <details id="pasteBox"><summary>Incolla una lista intera</summary>
+      <p class="lead tight">Una persona per riga, nome e numero: per esempio «Giulia 347 123 4567».</p>
+      <textarea id="paste" placeholder="Giulia 347 123 4567&#10;Marco +39 333 765 4321"></textarea>
+      <div class="bar"><button id="doPaste" type="button">Aggiungi alla lista</button></div>
+    </details>
+  </div></section>
+
+  <!-- 2. Regole -->
+  <section class="band sec"><div class="wrap">
+    <h2>2. Regole</h2>
+    <p class="lead">Facoltative, ma finiscono nel biglietto di ognuno.</p>
+    <div class="grid2">
+      <label>Budget per regalo (€)<input id="budget" inputmode="decimal" placeholder="20"></label>
+      <label>Giorno dello scambio<input id="date" type="date"></label>
+    </div>
+    <label class="mt">Nota per tutti<input id="note" placeholder="Cena a casa di Giulia, ore 20"></label>
+    <label class="check"><input type="checkbox" id="noRecip" checked><span>Niente scambi reciproci (se Anna pesca Luca, Luca non pesca Anna)</span></label>
+    <h3>Coppie che non devono pescarsi</h3>
+    <p class="lead tight">Utile per fidanzati o coinquilini che si farebbero il regalo comunque.</p>
+    <div class="ex"><select id="exA" aria-label="Prima persona"></select><select id="exB" aria-label="Seconda persona"></select><button id="exAdd" type="button">Aggiungi</button></div>
+    <div class="chips" id="exList"></div>
+  </div></section>
+
+  <!-- 3. Estrai e invia -->
+  <section class="band sec"><div class="wrap">
+    <h2>3. Estrai e invia</h2>
+    <p class="lead">Ogni messaggio contiene un link al biglietto personale: chi lo apre vede solo il proprio abbinamento.</p>
+    <div class="bar"><button class="pri" id="draw" type="button">Estrai i nomi</button><a class="btn" id="demo" href="#">Vedi un biglietto di prova</a></div>
+    <div class="err" id="err" role="alert"></div>
+    <div id="out" hidden>
+      <div class="prog" aria-hidden="true"><div id="progBar"></div></div>
+      <p class="count" id="progTxt"></p>
+      <ul class="res" id="res"></ul>
+      <div class="bar"><button id="redo" type="button">Nuova estrazione</button></div>
+      <div class="confirm" id="confirm" hidden>
+        <strong>Rifare l'estrazione?</strong> I biglietti già inviati non varranno più e dovrai rimandarli a tutti.
+        <div class="bar"><button class="pri" id="redoYes" type="button">Sì, rifai</button><button id="redoNo" type="button">Annulla</button></div>
+      </div>
+    </div>
+    <details class="adv"><summary>Impostazioni avanzate</summary>
+      <label class="mt">Indirizzo dei biglietti<input id="url" placeholder="https://sooof-boop.github.io/secret-santa/"></label>
+      <p class="small">Lascia vuoto per usare quello predefinito. Cambialo solo se pubblichi la pagina altrove.</p>
+    </details>
+  </div></section>
+
+  <!-- Codice ricevuto -->
+  <section class="band"><div class="wrap">
+    <h2 class="h-sm">Hai ricevuto un codice?</h2>
+    <form class="ex code" id="codeForm"><input id="codeIn" placeholder="ss-…" autocomplete="off" aria-label="Codice"><button class="pri">Apri biglietto</button></form>
+    <div class="err" id="codeErr" role="alert"></div>
+  </div></section>
+</main>
+
+<!-- Biglietto segreto (si apre da #ss-…) -->
+<main id="rev" hidden>
+  <div class="tk">
+    <div class="hi" id="hi"></div>
+    <button class="paper" id="paper" type="button"><span class="tap">Tocca per aprire il biglietto</span></button>
+    <div class="facts" id="facts"></div>
+    <p class="foot">Acqua in bocca: non dirlo a nessuno.<br><a href="#start">Organizza un Secret Santa</a></p>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/codec.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
