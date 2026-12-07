@@ -29,16 +29,26 @@
     $("pasteBox").hidden = lock;
     const dis = lock ? "disabled" : "";
     $("people").innerHTML = S.people.map((p, i) => `<div class="row"><span class="n">${i + 1}</span>
-      <input class="nm" data-i="${i}" value="${esc(p.name)}" placeholder="Nome" aria-label="Nome ${i + 1}" ${dis}>
-      <input class="ph" data-i="${i}" value="${esc(p.phone)}" placeholder="Numero" inputmode="tel" aria-label="Numero ${i + 1}" ${dis}>
-      <button class="x" type="button" data-del="${i}" aria-label="Rimuovi" ${dis}>×</button></div>`).join("");
+      <input class="input nm" data-i="${i}" value="${esc(p.name)}" placeholder="Nome" aria-label="Nome ${i + 1}" ${dis}>
+      <input class="input ph" data-i="${i}" value="${esc(p.phone)}" placeholder="Numero" inputmode="tel" aria-label="Numero ${i + 1}" ${dis}>
+      <button class="btn btn-ghost btn-icon" type="button" data-del="${i}" aria-label="Rimuovi ${esc(p.name) || "riga " + (i + 1)}" ${dis}><svg class="ic"><use href="#i-x"/></svg></button></div>`).join("");
     renderCount();
     renderExclusions();
   }
 
   function renderCount() {
     const n = validPeople().length;
-    $("count").textContent = n === 1 ? "1 partecipante" : n + " partecipanti";
+    $("count").textContent = n === 1 ? "1 persona" : n + " persone";
+    renderSummary();
+  }
+
+  // ---------- 3. Riepilogo ----------
+  function renderSummary() {
+    $("sumN").textContent = validPeople().length;
+    $("sumBudget").textContent = clean(S.budget) ? clean(S.budget) + " €" : "—";
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(S.date || "");
+    $("sumDate").textContent = m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" }) : "—";
+    $("sumEx").textContent = S.excl.length;
   }
 
   // ---------- 2. Regole ----------
@@ -46,7 +56,7 @@
     $("budget").value = S.budget;
     $("date").value = S.date;
     $("note").value = S.note;
-    $("noRecip").checked = S.noRecip;
+    $("noRecip").setAttribute("aria-checked", String(S.noRecip));
     $("url").value = S.url;
   }
 
@@ -62,7 +72,8 @@
     $("exA").disabled = lock;
     $("exB").disabled = lock;
     $("exList").innerHTML = S.excl.map(([a, b], i) =>
-      `<span class="chip">${esc(a)} ↔ ${esc(b)}<button type="button" data-ex="${i}" aria-label="Rimuovi coppia" ${lock ? "disabled" : ""}>×</button></span>`).join("");
+      `<span class="badge">${esc(a)} ↔ ${esc(b)}<button type="button" data-ex="${i}" aria-label="Rimuovi coppia ${esc(a)} e ${esc(b)}" ${lock ? "disabled" : ""}><svg class="ic"><use href="#i-x"/></svg></button></span>`).join("");
+    renderSummary();
   }
 
   // ---------- 3. Estrai e invia ----------
@@ -77,16 +88,18 @@
 
   function renderResults() {
     const d = S.draw;
-    $("out").hidden = !d;
-    $("draw").hidden = !!d;
-    if (!d) return;
+    $("pre").hidden = !!d;
+    $("post").hidden = !d;
+    $("empty").hidden = !!d;
+    if (!d) { $("res").innerHTML = ""; return; }
     $("res").innerHTML = d.names.map((n, i) => {
       const text = encodeURIComponent(message(i)), ph = normalizePhone(d.phones[i]);
-      const status = d.sent[i] ? "Inviato" : ph ? "+" + esc(ph) : "Nessun numero: scegli il contatto su WhatsApp";
-      return `<li class="${d.sent[i] ? "sent" : ""}"><div><div class="who">${esc(n)}</div><div class="st">${status}</div></div>
-        <div class="acts"><a class="btn wa" data-s="${i}" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${text}">WhatsApp</a>
-        <a class="btn" data-s="${i}" href="sms:${ph ? "+" + ph : ""}?&body=${text}">SMS</a>
-        <button type="button" data-cp="${i}">Copia testo</button></div></li>`;
+      const badge = d.sent[i] ? ' <span class="badge ok">Inviato</span>' : "";
+      const sub = ph ? "+" + esc(ph) : "Nessun numero: scegli il contatto su WhatsApp";
+      return `<li><div><div class="who">${esc(n)}${badge}</div><div class="st">${sub}</div></div>
+        <div class="acts"><a class="btn btn-sm btn-wa" data-s="${i}" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${text}"><svg class="ic"><use href="#i-send"/></svg>WhatsApp</a>
+        <a class="btn btn-sm btn-outline" data-s="${i}" href="sms:${ph ? "+" + ph : ""}?&body=${text}">SMS</a>
+        <button class="btn btn-sm btn-outline" type="button" data-cp="${i}"><svg class="ic"><use href="#i-copy"/></svg>Copia</button></div></li>`;
     }).join("");
     const sent = d.sent.filter(Boolean).length;
     $("progBar").style.width = (sent / d.names.length * 100) + "%";
@@ -113,6 +126,7 @@
     save();
     renderPeople();
     renderResults();
+    if (window.matchMedia("(max-width:960px)").matches) $("res").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // ---------- Biglietto ----------
@@ -198,12 +212,13 @@
   ["budget", "date", "note", "url"].forEach(k => $(k).addEventListener("input", () => {
     S[k] = $(k).value;
     save();
+    renderSummary();
     if (S.draw && (k === "note" || k === "url")) renderResults();
   }));
   ["budget", "date"].forEach(k => $(k).addEventListener("change", () => {
     if (S.draw) $("err").textContent = "Budget e data sono già nei biglietti: per cambiarli, rifai l'estrazione.";
   }));
-  $("noRecip").onchange = () => { S.noRecip = $("noRecip").checked; save(); };
+  $("noRecip").onclick = () => { S.noRecip = !S.noRecip; $("noRecip").setAttribute("aria-checked", String(S.noRecip)); save(); };
 
   $("draw").onclick = doDraw;
   $("res").addEventListener("click", e => {
@@ -232,10 +247,14 @@
 
   // ---------- Tema chiaro / scuro (scelta salvata nel browser) ----------
   function setMode(dark) {
+    const root = document.documentElement;
+    root.classList.add("switching"); // niente transizioni durante il cambio tema
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("switching")));
     if (dark) document.documentElement.dataset.mode = "dark";
     else delete document.documentElement.dataset.mode;
-    $("mode").textContent = dark ? "Tema chiaro" : "Tema scuro";
-    $("mode").setAttribute("aria-pressed", String(dark));
+    const label = dark ? "Tema chiaro" : "Tema scuro";
+    $("mode").setAttribute("aria-label", label);
+    $("mode").title = label;
     try { localStorage.setItem("santa-theme", dark ? "dark" : "light"); } catch (e) {}
   }
   $("mode").onclick = () => setMode(document.documentElement.dataset.mode !== "dark");

@@ -35,4 +35,4 @@ Il biglietto non è cifrato: il codice offusca i nomi perché non si leggano a c
 
 Funziona su qualsiasi hosting statico. Se cambi indirizzo, aggiorna `pageUrl` in `config.js` e l'URL di `og:image` in `index.html`.
 
-La pagina è chiara di base; il pulsante «Tema scuro» passa alla versione notturna e la scelta resta salvata nel browser.
+La pagina è chiara di base; il pulsante con la luna, in alto a destra, passa alla versione notturna e la scelta resta salvata nel browser.
